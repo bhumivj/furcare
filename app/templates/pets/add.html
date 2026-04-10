@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Add a Pet{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-header"><h1>🐾 Add a Pet</h1></div>
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" novalidate>
+      <div class="form-row">
+        <div class="form-group"><label>Pet Name</label>
+          <input type="text" name="name" placeholder="e.g. Bruno"
+                 value="{% if pet is defined %}{{ pet.name }}{% else %}{{ request.form.get('name','') }}{% endif %}" required/></div>
+        <div class="form-group"><label>Type</label>
+          <select name="type" required>
+            {% for pt in ['Dog','Cat','Bird','Rabbit','Fish','Other'] %}
+            <option value="{{ pt }}"
+              {% if pet is defined and pet.type == pt %}selected
+              {% elif request.form.get('type') == pt %}selected{% endif %}>{{ pt }}</option>
+            {% endfor %}
+          </select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Age (years)</label>
+          <input type="number" name="age" min="0" max="50"
+                 value="{% if pet is defined %}{{ pet.age }}{% else %}{{ request.form.get('age','') }}{% endif %}" required/></div>
+        <div class="form-group"><label>Breed <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+          <input type="text" name="breed" placeholder="e.g. Labrador"
+                 value="{% if pet is defined %}{{ pet.breed }}{% else %}{{ request.form.get('breed','') }}{% endif %}"/></div>
+      </div>
+      <div class="form-group"><label>Notes <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+        <textarea name="notes" placeholder="Allergies, feeding schedule…">{% if pet is defined %}{{ pet.notes }}{% else %}{{ request.form.get('notes','') }}{% endif %}</textarea></div>
+      <div class="form-group"><label>Photo <span style="font-weight:400;text-transform:none;">(optional, max 2MB)</span></label>
+        <input type="file" name="image" accept="image/*" style="padding:.4rem;"/></div>
+      <div style="display:flex;gap:.8rem;">
+        <button type="submit" class="btn btn-primary">Add Pet 🐾</button>
+        <a href="{{ url_for('dashboard.owner') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

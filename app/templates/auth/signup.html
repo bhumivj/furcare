@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+<div class="auth-box">
+  <div class="auth-logo"><span class="emoji">🐾</span><h1>Join FurCare</h1><p>Create your free account</p></div>
+  <form method="POST" novalidate>
+    <div style="margin-bottom:1.2rem;">
+      <label style="display:block;font-weight:700;font-size:.82rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.6rem;">I am a…</label>
+      <div class="role-selector">
+        <div><input type="radio" name="role" id="role_owner" value="owner" class="role-option" checked>
+          <label for="role_owner" class="role-label"><span class="role-icon">🏠</span><span class="role-name">Pet Owner</span><span class="role-desc">I need care for my pets</span></label></div>
+        <div><input type="radio" name="role" id="role_ct" value="caretaker" class="role-option">
+          <label for="role_ct" class="role-label"><span class="role-icon">🩺</span><span class="role-name">Caretaker</span><span class="role-desc">I offer pet care services</span></label></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" name="name" placeholder="Your name" value="{{ request.form.get('name','') }}" required/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" name="phone" placeholder="10-digit" value="{{ request.form.get('phone','') }}"/></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="you@example.com" value="{{ request.form.get('email','') }}" required/></div>
+    <div class="form-group"><label>City</label><input type="text" name="city" placeholder="e.g. Jaipur" value="{{ request.form.get('city','') }}"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Min 6 chars" required/></div>
+      <div class="form-group"><label>Confirm</label><input type="password" name="confirm_password" placeholder="Repeat" required/></div>
+    </div>
+    <div class="ct-fields" id="ctFields">
+      <hr style="border:none;border-top:1.5px solid var(--border);margin:1rem 0;"/>
+      <p style="font-weight:800;font-size:.9rem;margin-bottom:.8rem;">🩺 Caretaker Details</p>
+      <div class="form-group"><label>Pet Types You Handle</label>
+        <div class="checkbox-group">
+          {% for pt in ['Dogs','Cats','Birds','Rabbits','Fish','All Pets'] %}
+          <label><input type="checkbox" name="pet_types" value="{{ pt }}"/> {{ pt }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group"><label>Specialty</label><input type="text" name="specialty" placeholder="e.g. Dog Walking, Pet Sitting" value="{{ request.form.get('specialty','Pet Sitting') }}"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Experience (yrs)</label><input type="number" name="experience_yrs" min="0" max="30" value="{{ request.form.get('experience_yrs','1') }}"/></div>
+        <div class="form-group"><label>Price / Day (₹)</label><input type="number" name="price_per_day" min="50" max="5000" value="{{ request.form.get('price_per_day','299') }}"/></div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem;margin-top:.3rem;">Create Account →</button>
+  </form>
+  <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+</div>
+<script>
+  const ownerR = document.getElementById('role_owner'), ctR = document.getElementById('role_ct'), ctF = document.getElementById('ctFields');
+  function toggle() { ctF.classList.toggle('visible', ctR.checked); }
+  ownerR.addEventListener('change', toggle); ctR.addEventListener('change', toggle); toggle();
+</script>
+{% endblock %}

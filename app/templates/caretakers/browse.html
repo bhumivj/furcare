@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Find Caretakers{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header"><h1>🔍 Find a Caretaker</h1><p>Browse by rating, price, or specialty.</p></div>
+  <form method="GET">
+    <div class="search-bar">
+      <input type="text" name="q" placeholder="Search by name, city, or specialty…" value="{{ query }}"/>
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      {% if query or pet_filter %}<a href="{{ url_for('caretakers.browse') }}" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+    </div>
+    <div class="filter-row">
+      <span style="font-weight:700;font-size:.88rem;color:var(--text-muted);">Filter:</span>
+      <select name="pet" onchange="this.form.submit()">
+        <option value="">All Pet Types</option>
+        {% for pt in ['Dogs','Cats','Birds','Rabbits','Fish','All Pets'] %}
+        <option value="{{ pt }}" {% if pet_filter==pt %}selected{% endif %}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" onchange="this.form.submit()">
+        <option value="rating"     {% if sort=='rating'     %}selected{% endif %}>⭐ Top Rated</option>
+        <option value="price_asc"  {% if sort=='price_asc'  %}selected{% endif %}>💰 Price: Low→High</option>
+        <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>💰 Price: High→Low</option>
+        <option value="exp"        {% if sort=='exp'        %}selected{% endif %}>🏅 Most Experienced</option>
+      </select>
+    </div>
+  </form>
+  {% if caretakers %}
+  <div class="ct-grid">
+    {% for c in caretakers %}
+    <div class="ct-card {% if not c.profile.available %}unavailable{% endif %}">
+      <div class="ct-avatar-large">
+        {% if 'dog' in c.profile.pet_types|lower %}🐶
+        {% elif 'cat' in c.profile.pet_types|lower %}🐱
+        {% elif 'bird' in c.profile.pet_types|lower %}🐦
+        {% else %}🐾{% endif %}
+      </div>
+      <div class="ct-name">{{ c.user.name }}</div>
+      <div class="ct-spec">{{ c.profile.specialty }}</div>
+      <div style="font-size:.8rem;color:var(--text-muted);">📍 {{ c.user.city or 'India' }}</div>
+      <div class="ct-price">{{ c.profile.price_per_day | currency }} <span>/ day</span></div>
+      <div class="ct-rating">
+        {% set stars = [c.avg_rating|round|int, 5]|min %}
+        {{ '⭐' * stars }}{{ '☆' * (5 - stars) }}
+        {{ "%.1f"|format(c.avg_rating) }} ({{ c.review_count }})
+      </div>
+      <div style="font-size:.8rem;color:var(--text-muted);margin:.3rem 0;">
+        🏅 {{ c.profile.experience_yrs }} yr{{ 's' if c.profile.experience_yrs != 1 }} experience
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0;">
+        {% for pt in c.profile.pet_types_list %}
+        <span class="badge badge-green" style="font-size:.72rem;">{{ pt }}</span>
+        {% endfor %}
+      </div>
+      {% if c.user.bio %}<p style="font-size:.82rem;color:var(--text-muted);margin:.5rem 0;line-height:1.45;">{{ c.user.bio[:90] }}{% if c.user.bio|length > 90 %}…{% endif %}</p>{% endif %}
+      {% if c.profile.available %}
+      <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+        <a href="{{ url_for('caretakers.profile', ct_id=c.user.id) }}" class="btn btn-ghost btn-sm">View</a>
+        <a href="{{ url_for('bookings.book', caretaker_id=c.user.id) }}" class="btn btn-primary btn-sm">Book Now</a>
+      </div>
+      {% else %}
+        <span class="badge badge-grey" style="margin-top:.5rem;display:inline-block;">Unavailable</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:3rem;">
+    <div class="empty-icon">🔍</div>
+    <p>No caretakers found{% if query %} for "<strong>{{ query }}</strong>"{% endif %}.</p>
+    <a href="{{ url_for('caretakers.browse') }}" class="btn btn-outline" style="margin-top:1rem;">Show All</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Receipt #{{ booking.id }}{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>🧾 Booking Receipt</h1><p>Booking #{{ booking.id }}</p></div>
+    <div style="display:flex;gap:.6rem;">
+      <button onclick="window.print()" class="btn btn-primary btn-sm">🖨️ Print</button>
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost btn-sm">← Back</a>
+    </div>
+  </div>
+  <div class="card" id="receipt">
+    <div style="text-align:center;border-bottom:2px dashed var(--border);padding-bottom:1.2rem;margin-bottom:1.4rem;">
+      <div style="font-size:2.5rem;margin-bottom:.4rem;">🐾</div>
+      <div style="font-size:1.4rem;font-weight:900;color:var(--primary);">FurCare Pro</div>
+      <div style="font-size:.85rem;color:var(--text-muted);">Pet Care Booking Platform</div>
+      <div style="margin-top:.6rem;">
+        {% set bm = {'pending':'badge-orange','confirmed':'badge-blue','completed':'badge-green','cancelled':'badge-red'} %}
+        <span class="badge {{ bm.get(booking.status,'badge-grey') }}" style="font-size:.9rem;padding:.3rem .9rem;">{{ booking.status|upper }}</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-bottom:1.4rem;">
+      <div>
+        <div style="font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.6rem;">🏠 Pet Owner</div>
+        <div style="font-weight:700;">{{ booking.owner.name }}</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">{{ booking.owner.email }}</div>
+        {% if booking.owner.phone %}<div style="font-size:.85rem;color:var(--text-muted);">📞 {{ booking.owner.phone }}</div>{% endif %}
+      </div>
+      <div>
+        <div style="font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.6rem;">🩺 Caretaker</div>
+        <div style="font-weight:700;">{{ booking.caretaker.name }}</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">{{ booking.caretaker.email }}</div>
+        {% if booking.caretaker.city %}<div style="font-size:.85rem;color:var(--text-muted);">📍 {{ booking.caretaker.city }}</div>{% endif %}
+      </div>
+    </div>
+    <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem;margin-bottom:1.2rem;">
+      <div style="font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.5rem;">🐾 Pet Details</div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+        <div><strong>Name:</strong> {{ booking.pet.name }}</div>
+        <div><strong>Type:</strong> {{ booking.pet.type }}</div>
+        {% if booking.pet.breed %}<div><strong>Breed:</strong> {{ booking.pet.breed }}</div>{% endif %}
+      </div>
+    </div>
+    <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem;margin-bottom:1.2rem;">
+      <div style="font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:.5rem;">📅 Booking Period</div>
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:center;">
+        <div><strong>Start:</strong> {{ booking.start_date }}</div>
+        <div>→</div>
+        <div><strong>End:</strong> {{ booking.end_date }}</div>
+        <div><strong>Duration:</strong> {{ booking.duration_days }} day(s)</div>
+      </div>
+    </div>
+    {% if booking.owner_notes %}
+    <div style="background:var(--warning-light);border:1.5px solid #fde68a;border-radius:var(--radius-sm);padding:.8rem 1rem;margin-bottom:1.2rem;">
+      <div style="font-weight:800;font-size:.8rem;color:var(--warning);">📝 Notes</div>
+      <div style="font-size:.9rem;margin-top:.3rem;">{{ booking.owner_notes }}</div>
+    </div>
+    {% endif %}
+    <div style="border-top:2px dashed var(--border);padding-top:1.2rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:.4rem;">
+        <span>Rate per day</span>
+        <span>{% if booking.caretaker.caretaker_profile %}{{ booking.caretaker.caretaker_profile.price_per_day | currency }}{% endif %}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:900;color:var(--accent);border-top:1.5px solid var(--border);padding-top:.7rem;">
+        <span>Total Amount</span><span>{{ booking.total_price | currency }}</span>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem;padding-top:1rem;border-top:2px dashed var(--border);color:var(--text-muted);font-size:.82rem;">
+      Booking ID: #{{ booking.id }} · FurCare Pro · {{ today }}
+    </div>
+  </div>
+</div>
+<style>
+@media print {
+  .navbar, footer, .flash-wrap, button, a.btn { display: none !important; }
+  body { background: white; }
+  .card { box-shadow: none; border: 1px solid #ddd; }
+}
+</style>
+{% endblock %}

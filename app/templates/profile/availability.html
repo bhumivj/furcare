@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Availability{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>📆 Manage Availability</h1><p>Block dates when you're unavailable.</p></div>
+    <a href="{{ url_for('dashboard.caretaker') }}" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+  <div class="card" style="margin-bottom:1.4rem;">
+    <div class="card-title">🚫 Block a Date</div>
+    <form method="POST" style="display:flex;flex-direction:column;gap:.8rem;">
+      <input type="hidden" name="action" value="block"/>
+      <div class="form-row">
+        <div class="form-group" style="margin:0;"><label>Date to Block</label><input type="date" name="date" required/></div>
+        <div class="form-group" style="margin:0;"><label>Reason (optional)</label><input type="text" name="reason" placeholder="e.g. vacation"/></div>
+      </div>
+      <div><button type="submit" class="btn btn-danger">🚫 Block Date</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-title">📅 Blocked Dates ({{ blocked|length }})</div>
+    {% if blocked %}
+    <div style="display:flex;flex-direction:column;gap:.6rem;">
+      {% for bd in blocked %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.65rem .9rem;background:{% if bd.date|string < today %}var(--bg){% else %}var(--danger-light){% endif %};border:1.5px solid {% if bd.date|string < today %}var(--border){% else %}#f5c6c6{% endif %};border-radius:var(--radius-sm);opacity:{% if bd.date|string < today %}0.55{% else %}1{% endif %};">
+        <div>
+          <div style="font-weight:700;">{{ bd.date }}{% if bd.date|string < today %} <span class="badge badge-grey" style="font-size:.7rem;">Past</span>{% endif %}</div>
+          {% if bd.reason %}<div style="font-size:.82rem;color:var(--text-muted);">{{ bd.reason }}</div>{% endif %}
+        </div>
+        <form method="POST"><input type="hidden" name="action" value="unblock"/><input type="hidden" name="date" value="{{ bd.date }}"/>
+          <button class="btn btn-ghost btn-sm">✕ Unblock</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:1.8rem;"><div class="empty-icon">✅</div><p>No dates blocked. You're available every day!</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ ct.name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="ct-profile-hero">
+    <div class="ct-hero-avatar">
+      {% if ct.caretaker_profile and 'dog' in ct.caretaker_profile.pet_types|lower %}🐶
+      {% elif ct.caretaker_profile and 'cat' in ct.caretaker_profile.pet_types|lower %}🐱
+      {% else %}🐾{% endif %}
+    </div>
+    <div class="ct-hero-info" style="flex:1;">
+      <h2>{{ ct.name }}</h2>
+      <p>{% if ct.caretaker_profile %}{{ ct.caretaker_profile.specialty }} · {% endif %}📍 {{ ct.city or 'India' }}</p>
+      {% if ct.caretaker_profile %}<p style="margin-top:.4rem;">🏅 {{ ct.caretaker_profile.experience_yrs }} yr{{ 's' if ct.caretaker_profile.experience_yrs != 1 }} experience</p>{% endif %}
+      {% if ct.caretaker_profile %}
+      <div style="margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;">
+        {% for pt in ct.caretaker_profile.pet_types_list %}
+        <span class="badge badge-green">{{ pt }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div style="text-align:right;flex-shrink:0;">
+      {% if ct.caretaker_profile %}
+      <div class="ct-hero-price">{{ ct.caretaker_profile.price_per_day | currency }}<span style="font-size:.9rem;font-weight:600;color:var(--text-muted);"> / day</span></div>
+      {% endif %}
+      {% if avg_rating > 0 %}
+      <div class="ct-rating" style="font-size:1rem;margin-top:.4rem;">⭐ {{ "%.1f"|format(avg_rating) }} ({{ review_count }} reviews)</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title">👤 About</div>
+      <p style="color:var(--text-muted);line-height:1.6;">{{ ct.bio or 'No bio added yet.' }}</p>
+      {% if ct.phone %}<p style="margin-top:.8rem;font-size:.9rem;">📞 {{ ct.phone }}</p>{% endif %}
+      <div style="margin-top:1.2rem;display:flex;gap:.7rem;">
+        {% if ct.caretaker_profile and ct.caretaker_profile.available and current_user.role == 'owner' %}
+          <a href="{{ url_for('bookings.book', caretaker_id=ct.id) }}" class="btn btn-primary">📅 Book Now</a>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('messages.conversation', other_id=ct.id) }}" class="btn btn-ghost">💬 Message</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⭐ Reviews ({{ reviews|length }})</div>
+      {% if reviews %}
+      <div class="review-list">
+        {% for r in reviews %}
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="review-name">{{ r.owner.name }}</span>
+            <span class="review-date">{{ r.created_at }}</span>
+          </div>
+          <div class="review-stars">{{ '⭐' * r.rating }}{{ '☆' * (5 - r.rating) }}</div>
+          {% if r.comment %}<div class="review-text">{{ r.comment }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">⭐</div><p>No reviews yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

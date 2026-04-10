@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-header"><h1>💬 Inbox</h1><p>Your conversations.</p></div>
+  {% if conversations %}
+  <div class="conv-list">
+    {% for conv in conversations %}
+    <a href="{{ url_for('messages.conversation', other_id=conv.other.id) }}"
+       class="conv-item {% if conv.unread > 0 %}unread{% endif %}">
+      <div class="conv-avatar">{{ conv.other.name[0]|upper }}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span class="conv-name">{{ conv.other.name }}</span>
+          <span class="badge {% if conv.other.role == 'caretaker' %}badge-purple{% else %}badge-blue{% endif %}" style="font-size:.7rem;">{{ conv.other.role }}</span>
+          {% if conv.unread > 0 %}<span class="badge badge-red">{{ conv.unread }} new</span>{% endif %}
+        </div>
+        <div class="conv-preview">{% if conv.last_msg %}{{ conv.last_msg.content[:60] }}{% if conv.last_msg.content|length > 60 %}…{% endif %}{% else %}No messages yet{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card"><div class="empty-state"><div class="empty-icon">💬</div><p>No messages yet.</p></div></div>
+  {% endif %}
+</div>
+{% endblock %}

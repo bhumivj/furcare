@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="page-header"><h1>👤 My Profile</h1><p>Update your account details.</p></div>
+  <div class="card" style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+    <div class="profile-avatar">{{ current_user.name[0]|upper }}</div>
+    <div>
+      <div style="font-size:1.2rem;font-weight:800;">{{ current_user.name }}</div>
+      <div style="color:var(--text-muted);font-size:.88rem;">{{ current_user.email }}</div>
+      <span class="badge {% if current_user.role=='owner' %}badge-blue{% else %}badge-purple{% endif %}" style="margin-top:.4rem;display:inline-block;">{{ current_user.role|title }}</span>
+    </div>
+  </div>
+  <div class="card">
+    <form method="POST" novalidate>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input type="text" name="name" value="{{ current_user.name }}" required/></div>
+        <div class="form-group"><label>Phone</label><input type="tel" name="phone" value="{{ current_user.phone or '' }}" placeholder="10-digit"/></div>
+      </div>
+      <div class="form-group"><label>City</label><input type="text" name="city" value="{{ current_user.city or '' }}" placeholder="Your city"/></div>
+      <div class="form-group"><label>Bio</label><textarea name="bio" placeholder="Tell others about yourself…">{{ current_user.bio or '' }}</textarea></div>
+      {% if current_user.role == 'caretaker' and current_user.caretaker_profile %}
+      {% set p = current_user.caretaker_profile %}
+      <hr style="border:none;border-top:1.5px solid var(--border);margin:1rem 0;"/>
+      <p style="font-weight:800;font-size:.9rem;margin-bottom:.8rem;">🩺 Caretaker Settings</p>
+      <div class="form-group"><label>Pet Types</label>
+        <div class="checkbox-group">
+          {% for pt in ['Dogs','Cats','Birds','Rabbits','Fish','All Pets'] %}
+          <label><input type="checkbox" name="pet_types" value="{{ pt }}" {% if pt in p.pet_types %}checked{% endif %}/> {{ pt }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group"><label>Specialty</label><input type="text" name="specialty" value="{{ p.specialty }}"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Experience (yrs)</label><input type="number" name="experience_yrs" min="0" max="30" value="{{ p.experience_yrs }}"/></div>
+        <div class="form-group"><label>Price / Day (₹)</label><input type="number" name="price_per_day" min="50" max="5000" value="{{ p.price_per_day }}"/></div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:.6rem;text-transform:none;font-size:.95rem;letter-spacing:0;">
+          <input type="checkbox" name="available" style="width:auto;" {% if p.available %}checked{% endif %}/>
+          Available for new bookings
+        </label>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+  <div style="margin-top:1rem;display:flex;gap:.7rem;flex-wrap:wrap;">
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-ghost">← Dashboard</a>
+    <a href="{{ url_for('profile.change_password') }}" class="btn btn-outline btn-sm">🔒 Change Password</a>
+    {% if current_user.role == 'caretaker' %}
+    <a href="{{ url_for('profile.earnings') }}" class="btn btn-accent btn-sm">💰 Earnings</a>
+    <a href="{{ url_for('profile.availability') }}" class="btn btn-ghost btn-sm">📆 Availability</a>
+    {% endif %}
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Logout</a>
+  </div>
+</div>
+{% endblock %}

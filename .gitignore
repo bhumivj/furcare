@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+venv/
+env/
+.venv/
+.env
+*.db
+*.sqlite
+app/static/uploads/
+.vscode/
+.DS_Store

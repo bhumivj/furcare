@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>📋 My Booking History</h1><p>All your bookings in one place.</p></div>
+    <a href="{{ url_for('caretakers.browse') }}" class="btn btn-primary btn-sm">+ New Booking</a>
+  </div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+    {% for s, label, icon in [('all','All','📋'),('pending','Pending','⏳'),('confirmed','Confirmed','✅'),('completed','Completed','🎉'),('cancelled','Cancelled','❌')] %}
+    <a href="{{ url_for('bookings.my_bookings', status=s) }}"
+       class="btn btn-sm {% if status==s %}btn-primary{% else %}btn-ghost{% endif %}">
+      {{ icon }} {{ label }} <span style="opacity:.7;">({{ counts[s] }})</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% if bookings %}
+  <div style="display:flex;flex-direction:column;gap:.9rem;">
+    {% for b in bookings %}
+    {% set sb = {'pending':'badge-orange','confirmed':'badge-blue','completed':'badge-green','cancelled':'badge-grey'}.get(b.status,'badge-grey') %}
+    <div class="card" style="padding:1.2rem;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div style="display:flex;gap:1rem;align-items:flex-start;">
+          <div style="font-size:2.2rem;">{{ b.pet.emoji }}</div>
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;">{{ b.caretaker.name }}</div>
+            <div style="color:var(--text-muted);font-size:.85rem;">📍 {{ b.caretaker.city }}</div>
+            <div style="color:var(--text-muted);font-size:.85rem;margin-top:.2rem;">
+              🐾 {{ b.pet.name }} ({{ b.pet.type }}) &nbsp;|&nbsp;
+              📅 {{ b.start_date }} → {{ b.end_date }} &nbsp;|&nbsp;
+              💰 <strong style="color:var(--accent);">{{ b.total_price | currency }}</strong>
+            </div>
+            {% if b.owner_notes %}<div style="color:var(--text-muted);font-size:.82rem;font-style:italic;margin-top:.2rem;">📝 {{ b.owner_notes }}</div>{% endif %}
+            <div style="margin-top:.5rem;">
+              <span class="badge {{ sb }}">{{ b.status|title }}</span>
+              {% if b.is_upcoming %}<span class="badge badge-blue" style="margin-left:.3rem;">Upcoming</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start;">
+          <a href="{{ url_for('bookings.receipt', booking_id=b.id) }}" class="btn btn-ghost btn-sm">🧾 Receipt</a>
+          <a href="{{ url_for('messages.conversation', other_id=b.caretaker_id) }}" class="btn btn-ghost btn-sm">💬 Chat</a>
+          {% if b.status == 'completed' and not b.review %}
+          <a href="{{ url_for('bookings.leave_review', booking_id=b.id) }}" class="btn btn-accent btn-sm">⭐ Review</a>
+          {% endif %}
+          {% if b.is_cancellable %}
+          <form method="POST" action="{{ url_for('bookings.cancel', booking_id=b.id) }}" onsubmit="return confirm('Cancel?');">
+            <button class="btn btn-danger btn-sm">✕ Cancel</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card"><div class="empty-state" style="padding:2.5rem;">
+    <div class="empty-icon">📋</div>
+    <p style="font-weight:700;margin-bottom:.5rem;">No {{ '' if status == 'all' else status }} bookings found.</p>
+    <a href="{{ url_for('caretakers.browse') }}" class="btn btn-primary" style="margin-top:.8rem;">Find a Caretaker</a>
+  </div></div>
+  {% endif %}
+</div>
+{% endblock %}

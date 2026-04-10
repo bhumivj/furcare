@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}FurCare{% endblock %} — FurCare Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+{# ── Navbar ── #}
+<header class="navbar">
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('dashboard.index') }}" class="logo">🐾 FurCare
+      <span class="role-pill {{ current_user.role }}">{{ current_user.role }}</span>
+    </a>
+    <nav>
+      {% if current_user.role == 'owner' %}
+        <a href="{{ url_for('dashboard.owner') }}"          {% if request.endpoint == 'dashboard.owner'      %}class="active"{% endif %}>🏠</a>
+        <a href="{{ url_for('caretakers.browse') }}"        {% if request.endpoint == 'caretakers.browse'    %}class="active"{% endif %}>Find Care</a>
+        <a href="{{ url_for('bookings.my_bookings') }}"     {% if request.endpoint == 'bookings.my_bookings' %}class="active"{% endif %}>Bookings</a>
+        <a href="{{ url_for('pets.add') }}"                 {% if request.endpoint == 'pets.add'             %}class="active"{% endif %}>+ Pet</a>
+      {% else %}
+        <a href="{{ url_for('dashboard.caretaker') }}"      {% if request.endpoint == 'dashboard.caretaker'  %}class="active"{% endif %}>🏠</a>
+        <a href="{{ url_for('profile.earnings') }}"         {% if request.endpoint == 'profile.earnings'     %}class="active"{% endif %}>💰 Earnings</a>
+        <a href="{{ url_for('profile.availability') }}"     {% if request.endpoint == 'profile.availability' %}class="active"{% endif %}>📆 Dates</a>
+      {% endif %}
+
+      <a href="{{ url_for('messages.inbox') }}" style="position:relative;" title="Inbox"
+         {% if request.endpoint in ['messages.inbox','messages.conversation'] %}class="active"{% endif %}>
+        💬{% if unread > 0 %}<span class="badge-dot"></span>{% endif %}
+      </a>
+
+      <a href="{{ url_for('profile.notifications') }}" style="position:relative;" title="Notifications"
+         {% if request.endpoint == 'profile.notifications' %}class="active"{% endif %}>
+        🔔{% if notif_count > 0 %}<span class="badge-dot"></span>{% endif %}
+      </a>
+
+      {% if current_user.is_admin %}
+        <a href="{{ url_for('admin.panel') }}" title="Admin Panel"
+           {% if request.endpoint == 'admin.panel' %}class="active"{% endif %}>🛠️</a>
+      {% endif %}
+
+      <a href="{{ url_for('profile.edit') }}" class="nav-avatar" title="My Profile">
+        {{ current_user.name[0]|upper }}
+      </a>
+    </nav>
+
+  {% else %}
+    <a href="{{ url_for('public.index') }}" class="logo">🐾 FurCare</a>
+    <nav>
+      <a href="{{ url_for('public.about') }}"   {% if request.endpoint == 'public.about'   %}class="active"{% endif %}>About</a>
+      <a href="{{ url_for('public.faq') }}"     {% if request.endpoint == 'public.faq'     %}class="active"{% endif %}>FAQ</a>
+      <a href="{{ url_for('public.contact') }}" {% if request.endpoint == 'public.contact' %}class="active"{% endif %}>Contact</a>
+      <a href="{{ url_for('auth.login') }}"     {% if request.endpoint == 'auth.login'     %}class="active"{% endif %}>Login</a>
+      <a href="{{ url_for('auth.signup') }}" class="nav-btn">Sign Up</a>
+    </nav>
+  {% endif %}
+</header>
+
+{# ── Flash messages ── #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ '✅' if cat == 'success' else '⚠️' }} {{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+{# ── Footer ── #}
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">🐾 FurCare Pro</div>
+      <div class="footer-sub">Pet Care Booking · Flask + SQLAlchemy · Production Ready</div>
+    </div>
+    <div class="footer-links">
+      <a href="{{ url_for('public.about') }}">About</a>
+      <a href="{{ url_for('public.faq') }}">FAQ</a>
+      <a href="{{ url_for('public.contact') }}">Contact</a>
+      <a href="{{ url_for('api.health') }}">API</a>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────
+# FurCare Pro — Python Dependencies
+# Compatible with Python 3.8, 3.9, 3.10, 3.11, 3.12,
+#               3.13, and 3.14+
+#
+# Install: pip install -r requirements.txt
+# ─────────────────────────────────────────────────────
+
+# Core web framework (pure Python — always compatible)
+Flask>=3.0.0
+
+# Environment variables from .env file (pure Python)
+python-dotenv>=1.0.0
+
+# ─────────────────────────────────────────────────────
+# Everything else is BUILT INTO Python or Flask:
+#
+#   sqlite3      — Python stdlib (database)
+#   werkzeug     — Flask's own dependency (password hashing)
+#   secrets      — Python stdlib (CSRF tokens)
+#   hashlib      — Python stdlib
+#   datetime     — Python stdlib
+#   os, uuid     — Python stdlib
+#
+# NO Flask-SQLAlchemy  (breaks on Python 3.13+)
+# NO Flask-Migrate     (breaks on Python 3.13+)
+# NO Flask-Login       (not needed — manual sessions)
+# NO Flask-WTF         (breaks on Python 3.13+)
+# NO bcrypt            (C extension — breaks on 3.13+)
+# NO Flask-Mail        (optional — add only if email needed)
+# ─────────────────────────────────────────────────────
+
+# Production WSGI server (pure Python, always compatible)
+gunicorn>=22.0.0

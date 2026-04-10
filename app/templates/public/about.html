@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--primary-light),var(--accent-light));padding:3rem 1.5rem;text-align:center;">
+  <div style="font-size:3rem;margin-bottom:.6rem;">🐾</div>
+  <h1 style="font-size:2rem;font-weight:900;">About FurCare Pro</h1>
+  <p style="color:var(--text-muted);max-width:560px;margin:.6rem auto 0;">
+    A production-ready Flask application demonstrating professional backend architecture, ORM, REST APIs, bcrypt security, and email notifications.
+  </p>
+</div>
+<div class="container" style="max-width:800px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin-top:2rem;">
+    {% for step in [('1','🔐','Secure Sign Up','bcrypt password hashing. Role-based access — owner or caretaker.'),
+                    ('2','🐾','Add Your Pet','Owners add pets with breed, age, photo, and notes.'),
+                    ('3','🔍','Browse Caretakers','Search by name, city, pet type. Filter by rating or price.'),
+                    ('4','💬','Chat Directly','Message caretakers before booking. Auto-messages on booking events.'),
+                    ('5','✅','Book & Track','Date range booking with live cost calculator. Status: pending → confirmed → completed.'),
+                    ('6','⭐','Review','Leave star ratings after completed bookings.')] %}
+    <div class="card" style="text-align:center;padding:1.5rem 1.2rem;">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;font-weight:900;font-size:.95rem;display:flex;align-items:center;justify-content:center;margin:0 auto .7rem;">{{ step[0] }}</div>
+      <div style="font-size:2rem;margin-bottom:.5rem;">{{ step[1] }}</div>
+      <div style="font-weight:800;margin-bottom:.4rem;">{{ step[2] }}</div>
+      <div style="font-size:.85rem;color:var(--text-muted);line-height:1.5;">{{ step[3] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card" style="text-align:center;background:var(--bg);margin-top:2rem;">
+    <div style="font-size:1.5rem;font-weight:900;margin-bottom:.8rem;">🛠️ Tech Stack</div>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:1rem;">
+      {% for t in ['Python 3','Flask 3','SQLAlchemy ORM','Flask-Migrate','Flask-Login','bcrypt','Flask-WTF (CSRF)','Flask-Mail','SQLite','Jinja2','REST API','python-dotenv','Gunicorn'] %}
+        <span style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.3rem .8rem;font-size:.85rem;font-weight:700;">{{ t }}</span>
+      {% endfor %}
+    </div>
+    <p style="font-size:.85rem;color:var(--text-muted);">Modular architecture: Application Factory · Blueprints · Service Layer · ORM Models</p>
+  </div>
+  <div style="text-align:center;margin-top:2rem;">
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get Started Free →</a>
+  </div>
+</div>
+{% endblock %}

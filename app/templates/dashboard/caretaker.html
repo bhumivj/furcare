@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Caretaker Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>🩺 {{ current_user.name }}'s Dashboard</h1><p style="color:var(--text-muted);">Manage bookings and track earnings.</p></div>
+    <a href="{{ url_for('profile.edit') }}" class="btn btn-ghost btn-sm">⚙️ Edit Profile</a>
+  </div>
+  <div class="earnings-bar">
+    <div><div class="earnings-label">Total Earnings</div><div class="earnings-amount">{{ total_earned | currency }}</div></div>
+    <div style="text-align:right;"><div class="earnings-label">Avg Rating</div>
+      <div style="font-size:1.6rem;font-weight:900;">
+        {% if avg_rating > 0 %}⭐ {{ "%.1f"|format(avg_rating) }} <span style="font-size:.9rem;opacity:.8;">({{ review_count }})</span>{% else %}No reviews yet{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" style="color:var(--warning);">{{ pending_count }}</div><div class="stat-label">⏳ Pending</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--owner-color);">{{ upcoming_count }}</div><div class="stat-label">📅 Upcoming</div></div>
+    <div class="stat-card"><div class="stat-num">{{ bookings|length }}</div><div class="stat-label">📋 Total Jobs</div></div>
+    <div class="stat-card"><div class="stat-num">{{ unread }}</div><div class="stat-label">💬 Unread</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title">📋 Booking Requests</div>
+      {% if bookings %}
+      <div class="booking-list">
+        {% for b in bookings[:8] %}
+        {% set sb = {'pending':'badge-orange','confirmed':'badge-blue','completed':'badge-green','cancelled':'badge-grey'}.get(b.status,'badge-grey') %}
+        <div class="booking-item">
+          <div>
+            <div class="booking-title">{{ b.owner.name }}</div>
+            <div class="booking-meta">🐾 {{ b.pet.name }} ({{ b.pet.type }}) · {{ b.start_date }} → {{ b.end_date }}</div>
+            <div class="booking-meta">💰 {{ b.total_price | currency }}</div>
+            {% if b.owner_notes %}<div class="booking-meta" style="font-style:italic;">📝 {{ b.owner_notes }}</div>{% endif %}
+            <div style="margin-top:.3rem;"><span class="badge {{ sb }}">{{ b.status|title }}</span></div>
+          </div>
+          <div class="booking-actions">
+            <a href="{{ url_for('bookings.receipt', booking_id=b.id) }}" class="btn btn-ghost btn-sm">🧾</a>
+            <a href="{{ url_for('messages.conversation', other_id=b.owner_id) }}" class="btn btn-ghost btn-sm">💬</a>
+            {% if b.status == 'pending' %}
+              <form method="POST" action="{{ url_for('bookings.confirm', booking_id=b.id) }}"><button class="btn btn-accent btn-sm">✅ Confirm</button></form>
+              <form method="POST" action="{{ url_for('bookings.cancel', booking_id=b.id) }}" onsubmit="return confirm('Decline?');"><button class="btn btn-danger btn-sm">✕</button></form>
+            {% elif b.status == 'confirmed' and b.end_date <= today %}
+              <form method="POST" action="{{ url_for('bookings.complete', booking_id=b.id) }}"><button class="btn btn-owner btn-sm">🎉 Complete</button></form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">📋</div><p>No bookings yet.</p></div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="card-title">⭐ Recent Reviews</div>
+      {% if reviews %}
+      <div class="review-list">
+        {% for r in reviews %}
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;">
+            <span class="review-name">{{ r.owner.name }}</span>
+            <span class="review-date">{{ r.created_at }}</span>
+          </div>
+          <div class="review-stars">{{ '⭐' * r.rating }}{{ '☆' * (5 - r.rating) }}</div>
+          {% if r.comment %}<div class="review-text">{{ r.comment }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">⭐</div><p>No reviews yet.</p></div>
+      {% endif %}
+      <div style="margin-top:1rem;">
+        <a href="{{ url_for('profile.earnings') }}" class="btn btn-accent btn-sm">💰 View Earnings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

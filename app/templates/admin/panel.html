@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>🛠️ Admin Panel</h1><p>Platform overview and management.</p></div>
+    <span class="badge badge-red" style="font-size:.85rem;padding:.3rem .8rem;">Admin Access</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;margin-bottom:2rem;">
+    <div class="stat-card"><div class="stat-num">{{ stats.total_users }}</div><div class="stat-label">👥 Users</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--owner-color);">{{ stats.total_owners }}</div><div class="stat-label">🏠 Owners</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--ct-color);">{{ stats.total_ct }}</div><div class="stat-label">🩺 Caretakers</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.total_pets }}</div><div class="stat-label">🐾 Pets</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.total_bookings }}</div><div class="stat-label">📅 Bookings</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--warning);">{{ stats.pending }}</div><div class="stat-label">⏳ Pending</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--success);">{{ stats.completed }}</div><div class="stat-label">✅ Completed</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent);">{{ stats.total_revenue | int | currency }}</div><div class="stat-label">💰 Revenue</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.total_reviews }}</div><div class="stat-label">⭐ Reviews</div></div>
+    <div class="stat-card"><div class="stat-num">{{ stats.total_messages }}</div><div class="stat-label">💬 Messages</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title">👥 Recent Users</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+          <thead><tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Name</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Role</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">City</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Joined</th>
+            <th style="padding:.5rem .4rem;"></th>
+          </tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:.5rem .4rem;font-weight:700;">{{ u.name }}</td>
+              <td style="padding:.5rem .4rem;"><span class="badge {% if u.role=='owner' %}badge-blue{% else %}badge-purple{% endif %}">{{ u.role }}</span></td>
+              <td style="padding:.5rem .4rem;color:var(--text-muted);">{{ u.city or '—' }}</td>
+              <td style="padding:.5rem .4rem;color:var(--text-muted);">{{ u.created_at }}</td>
+              <td style="padding:.5rem .4rem;">
+                {% if not u.is_admin %}
+                <form method="POST" action="{{ url_for('admin.remove_user', user_id=u.id) }}" onsubmit="return confirm('Remove {{ u.name }}?');" style="display:inline;">
+                  <button class="btn btn-danger btn-sm">✕</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Recent Bookings</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+          <thead><tr style="border-bottom:2px solid var(--border);">
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">#</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Owner</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Amount</th>
+            <th style="text-align:left;padding:.5rem .4rem;color:var(--text-muted);">Status</th>
+          </tr></thead>
+          <tbody>
+            {% for booking, owner_name in bookings %}
+            {% set sb = {'pending':'badge-orange','confirmed':'badge-blue','completed':'badge-green','cancelled':'badge-grey'}.get(booking.status,'badge-grey') %}
+            <tr style="border-bottom:1px solid var(--border);">
+              <td style="padding:.5rem .4rem;color:var(--text-muted);">#{{ booking.id }}</td>
+              <td style="padding:.5rem .4rem;font-weight:700;">{{ owner_name }}</td>
+              <td style="padding:.5rem .4rem;font-weight:700;color:var(--accent);">{{ booking.total_price | int | currency }}</td>
+              <td style="padding:.5rem .4rem;"><span class="badge {{ sb }}">{{ booking.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

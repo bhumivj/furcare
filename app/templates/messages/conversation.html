@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other.name }}{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem;">
+    <a href="{{ url_for('messages.inbox') }}" class="btn btn-ghost btn-sm">← Back</a>
+    <div class="conv-avatar" style="width:38px;height:38px;font-size:.95rem;">{{ other.name[0]|upper }}</div>
+    <div><div style="font-weight:800;">{{ other.name }}</div><div style="font-size:.8rem;color:var(--text-muted);">{{ other.role|title }}</div></div>
+  </div>
+  <div class="chat-area" id="chatArea">
+    {% if msgs %}
+      {% for m in msgs %}
+      {% set is_mine = m.sender_id == current_user.id %}
+      <div class="bubble-wrap {% if is_mine %}mine{% endif %}">
+        <div>
+          <div class="bubble {% if is_mine %}mine{% else %}other{% endif %}">
+            {{ m.content }}
+            <div class="bubble-time">{{ m.sent_at.strftime('%H:%M') if m.sent_at else '' }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center;color:var(--text-muted);padding:2rem;">Start the conversation! 👋</div>
+    {% endif %}
+  </div>
+  <form method="POST" style="display:flex;gap:.6rem;">
+    <input type="text" name="content" placeholder="Type a message…" required style="flex:1;" autocomplete="off"/>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</div>
+{% endblock %}

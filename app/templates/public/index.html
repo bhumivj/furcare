@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-emoji">🐾</div>
+  <h1>Fur<span>Care</span> <span style="font-size:1.2rem;color:var(--text-muted);font-weight:600;">Pro</span></h1>
+  <p>Connect trusted pet caretakers with loving pet owners — book, chat, and review all in one place.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-lg">Login</a>
+    <a href="{{ url_for('public.about') }}" class="btn btn-ghost btn-lg">How It Works</a>
+  </div>
+  <div class="hero-roles">
+    <div class="hero-role-card">
+      <div class="icon">🏠</div><h3>Pet Owner</h3>
+      <p>Add your pets, browse verified caretakers, book by date range, and leave reviews.</p>
+    </div>
+    <div class="hero-role-card">
+      <div class="icon">🩺</div><h3>Caretaker</h3>
+      <p>Create your profile, set your price, accept bookings, and grow your reputation.</p>
+    </div>
+  </div>
+  <div class="hero-features">
+    <span class="feat-chip">📅 Date-based booking</span>
+    <span class="feat-chip">💬 Direct messaging</span>
+    <span class="feat-chip">⭐ Reviews & ratings</span>
+    <span class="feat-chip">💰 Earnings dashboard</span>
+    <span class="feat-chip">🔔 Notifications</span>
+    <span class="feat-chip">🔒 bcrypt security</span>
+    <span class="feat-chip">📧 Email confirmations</span>
+    <span class="feat-chip">🌐 REST API</span>
+  </div>
+</div>
+{% endblock %}

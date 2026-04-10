@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>👋 Hello, {{ current_user.name }}!</h1><p style="color:var(--text-muted);">Manage your pets and bookings.</p></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+      <a href="{{ url_for('pets.add') }}" class="btn btn-primary btn-sm">+ Add Pet</a>
+      <a href="{{ url_for('caretakers.browse') }}" class="btn btn-accent btn-sm">Find Caretaker</a>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">{{ pets|length }}</div><div class="stat-label">🐾 My Pets</div></div>
+    <div class="stat-card"><div class="stat-num">{{ upcoming }}</div><div class="stat-label">📅 Upcoming</div></div>
+    <div class="stat-card"><div class="stat-num">{{ past }}</div><div class="stat-label">✅ Completed</div></div>
+    <div class="stat-card"><div class="stat-num">{{ unread }}</div><div class="stat-label">💬 Unread Msgs</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title">🐾 My Pets</div>
+      {% if pets %}
+      <div class="pet-list">
+        {% for p in pets %}
+        <div class="pet-item">
+          <div class="pet-info">
+            <div class="pet-avatar">{{ p.emoji }}</div>
+            <div>
+              <div class="pet-name">{{ p.name }}</div>
+              <div class="pet-meta">{{ p.type }}{% if p.breed %} · {{ p.breed }}{% endif %} · {{ p.age }} yr{{ 's' if p.age != 1 }}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:.4rem;">
+            <a href="{{ url_for('pets.edit', pet_id=p.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            <form method="POST" action="{{ url_for('pets.delete', pet_id=p.id) }}" onsubmit="return confirm('Remove {{ p.name }}?');">
+              <button class="btn btn-danger btn-sm">✕</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">🐾</div><p>No pets yet.</p></div>
+      {% endif %}
+      <div style="margin-top:1rem;"><a href="{{ url_for('pets.add') }}" class="btn btn-primary btn-sm">+ Add Pet</a></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📅 Recent Bookings</div>
+      {% if bookings %}
+      <div class="booking-list">
+        {% for b in bookings[:6] %}
+        {% set sb = {'pending':'badge-orange','confirmed':'badge-blue','completed':'badge-green','cancelled':'badge-grey'}.get(b.status,'badge-grey') %}
+        <div class="booking-item">
+          <div>
+            <div class="booking-title">{{ b.caretaker.name }}</div>
+            <div class="booking-meta">🐾 {{ b.pet.name }} · {{ b.start_date }} → {{ b.end_date }}</div>
+            <div class="booking-meta">💰 {{ b.total_price | currency }}</div>
+            <div style="margin-top:.3rem;display:flex;gap:.4rem;flex-wrap:wrap;">
+              <span class="badge {{ sb }}">{{ b.status|title }}</span>
+              {% if b.is_upcoming %}<span class="badge badge-blue">Upcoming</span>{% endif %}
+            </div>
+          </div>
+          <div class="booking-actions">
+            <a href="{{ url_for('bookings.receipt', booking_id=b.id) }}" class="btn btn-ghost btn-sm">🧾</a>
+            <a href="{{ url_for('messages.conversation', other_id=b.caretaker_id) }}" class="btn btn-ghost btn-sm">💬</a>
+            {% if b.status == 'completed' and not b.review %}
+              <a href="{{ url_for('bookings.leave_review', booking_id=b.id) }}" class="btn btn-accent btn-sm">⭐</a>
+            {% endif %}
+            {% if b.is_cancellable %}
+            <form method="POST" action="{{ url_for('bookings.cancel', booking_id=b.id) }}" onsubmit="return confirm('Cancel?');">
+              <button class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="empty-icon">📅</div><p>No bookings yet.</p></div>
+      {% endif %}
+      <div style="margin-top:1rem;">
+        <a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-ghost btn-sm">View All →</a>
+        <a href="{{ url_for('caretakers.browse') }}" class="btn btn-accent btn-sm" style="margin-left:.4rem;">Book Caretaker</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

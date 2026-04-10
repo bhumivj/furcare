@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Earnings{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div><h1>💰 My Earnings</h1><p>Track your income from completed bookings.</p></div>
+    <a href="{{ url_for('dashboard.caretaker') }}" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent);">{{ totals.total_earned | int | currency }}</div><div class="stat-label">💰 Total Earned</div></div>
+    <div class="stat-card"><div class="stat-num">{{ totals.total_jobs }}</div><div class="stat-label">✅ Jobs Done</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--primary);">{{ totals.avg_per_booking | int | currency }}</div><div class="stat-label">📊 Avg / Booking</div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-title">📊 Monthly Earnings</div>
+    {% if monthly %}
+    <div id="earningsChart" style="height:220px;padding:.5rem;"></div>
+    {% else %}
+    <div class="empty-state" style="padding:2rem;"><div class="empty-icon">📊</div><p>No completed bookings yet.</p></div>
+    {% endif %}
+  </div>
+  {% if monthly %}
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-title">📅 Month-by-Month</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+      <thead><tr style="border-bottom:2px solid var(--border);">
+        <th style="text-align:left;padding:.6rem .5rem;color:var(--text-muted);">Month</th>
+        <th style="text-align:right;padding:.6rem .5rem;color:var(--text-muted);">Jobs</th>
+        <th style="text-align:right;padding:.6rem .5rem;color:var(--text-muted);">Earnings</th>
+      </tr></thead>
+      <tbody>
+        {% for row in monthly|reverse %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:.6rem .5rem;font-weight:700;">{{ row.month }}</td>
+          <td style="padding:.6rem .5rem;text-align:right;">{{ row.jobs }}</td>
+          <td style="padding:.6rem .5rem;text-align:right;font-weight:800;color:var(--accent);">{{ row.total | int | currency }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <div class="card">
+    <div class="card-title">🕐 Recent Completed Jobs</div>
+    {% if recent %}
+    <div style="display:flex;flex-direction:column;gap:.6rem;">
+      {% for b in recent %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem .9rem;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);flex-wrap:wrap;gap:.5rem;">
+        <div>
+          <div style="font-weight:700;">{{ b.owner.name }}</div>
+          <div style="font-size:.82rem;color:var(--text-muted);">🐾 {{ b.pet.name }} · {{ b.start_date }} → {{ b.end_date }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.8rem;">
+          <span style="font-size:1.1rem;font-weight:900;color:var(--accent);">{{ b.total_price | int | currency }}</span>
+          <a href="{{ url_for('bookings.receipt', booking_id=b.id) }}" class="btn btn-ghost btn-sm">🧾</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">✅</div><p>No completed jobs yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% block scripts %}
+<script>
+  const chartData = {
+    labels: {{ monthly | map(attribute='month') | list | tojson }},
+    data:   {{ monthly | map(attribute='total') | list | tojson }}
+  };
+  const container = document.getElementById('earningsChart');
+  if (container && chartData.labels.length) {
+    const max = Math.max(...chartData.data, 1);
+    const bars = chartData.labels.map((label, i) => {
+      const pct = (chartData.data[i] / max * 100).toFixed(1);
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:.3rem;flex:1;">
+        <div style="font-size:.78rem;font-weight:700;color:var(--accent);">₹${Math.round(chartData.data[i]).toLocaleString('en-IN')}</div>
+        <div style="width:100%;background:var(--border);border-radius:6px;height:140px;display:flex;align-items:flex-end;">
+          <div style="width:100%;height:${pct}%;background:var(--accent);border-radius:6px 6px 0 0;transition:height .5s;"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--text-muted);">${label}</div>
+      </div>`;
+    }).join('');
+    container.innerHTML = `<div style="display:flex;gap:.6rem;align-items:flex-end;height:100%;padding:.5rem;">${bars}</div>`;
+  }
+</script>
+{% endblock %}
+{% endblock %}
